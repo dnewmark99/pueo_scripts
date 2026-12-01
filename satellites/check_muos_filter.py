@@ -95,18 +95,20 @@ def plot_run_ev():
         #plot_wfs(int(this_run), int(this_ev), filtered = True)
         plot_wfs(int(this_run), int(this_ev), filtered = False)
 
-def waterfalls(dataset = 'ForceTriggers', n_evs = 1000):
+def waterfalls(run = 813, dataset = 'ForceTriggers', n_evs = 1000):
     ### make waterfall plots to understand our filtering better
     all_runs = []
     all_entries = []
 
     if dataset == 'ForceTriggers':
-        ### use some force triggers from run 813 for testing
-        path = f'/scratch/midway3/darcynewmark/useful/nonrftriggers_run813_run813.json'
+        path = f'/scratch/midway3/darcynewmark/useful/nonrftriggers_run783_run1402.json'
         with open(path) as f:
             rf_dict = json.load(f)
         rf_runs = np.asarray(rf_dict['run'])
         rf_evs = np.asarray(rf_dict['entry'])
+        this_run_mask = rf_runs == run
+        rf_runs = rf_runs[this_run_mask]
+        rf_evs = rf_evs[this_run_mask]
         total_rftrigger_events = len(rf_evs)
         [all_runs.append(int(r)) for r in rf_runs]
         [all_entries.append(int(e)) for e in rf_evs]
@@ -117,6 +119,10 @@ def waterfalls(dataset = 'ForceTriggers', n_evs = 1000):
         groundcal_runs = np.asarray(groundcal_events['run'])
         groundcal_evs = np.asarray(groundcal_events['entry_number'])
         groundcal_pol = np.asarray(groundcal_events['pol'])
+        this_run_mask = groundcal_runs == run
+        groundcal_runs = groundcal_runs[this_run_mask]
+        groundcal_evs = groundcal_evs[this_run_mask]
+        groundcal_pol = groundcal_pol[this_run_mask]
         total_groundcal_events = len(groundcal_runs)
         [all_runs.append(int(r)) for r in groundcal_runs]
         [all_entries.append(int(e)) for e in groundcal_evs]
@@ -216,13 +222,13 @@ def waterfalls(dataset = 'ForceTriggers', n_evs = 1000):
         cb.set_ticks(np.arange(0, max_color_bar+1, 10))
         cb.ax.tick_params(labelsize=14)
         cb.ax.minorticks_off()
-        ax.set_title(f'{dataset}, {title}', fontsize = 20)
+        ax.set_title(f'{dataset}, Run{run}, {title}', fontsize = 20)
         ax.set_xlabel(f'Event', fontsize = 20)
         ax.set_ylabel(f'Frequency [GHz]', fontsize = 20)
         ax.tick_params(axis='both', which='major', labelsize=14)
         ax.tick_params(axis='both', which='minor', labelsize=14)
         fig.tight_layout()
-        plt.savefig(f'/scratch/midway3/darcynewmark/satellites/waterfall_{dataset}_{saving_name}.png', dpi=300)
+        plt.savefig(f'/scratch/midway3/darcynewmark/satellites/waterfall_{dataset}_run{run}_{saving_name}.png', dpi=300)
         plt.close(fig)
 
     ### let's also make some one-d projections (averaging over events)
@@ -243,7 +249,7 @@ def waterfalls(dataset = 'ForceTriggers', n_evs = 1000):
         ax.fill_between(filt_f[freq_mask], (avg_unfilt - std_unfilt)[freq_mask], (avg_unfilt + std_unfilt)[freq_mask], color='black', alpha=0.2)
         ax.plot(filt_f[freq_mask], avg_filt[freq_mask], color = '#d62728', label = 'Filtered')
         ax.fill_between(filt_f[freq_mask], (avg_filt - std_filt)[freq_mask], (avg_filt + std_filt)[freq_mask], color='#d62728', alpha=0.2)
-        ax.set_title(f'{dataset}, {labels[p]}, {len(one_d_filt[p])} Total Events', fontsize = 20)
+        ax.set_title(f'{dataset}, Run{run}, {labels[p]}, {len(one_d_filt[p])} Total Events', fontsize = 20)
         ax.set_xlabel(f'Frequency [GHz]', fontsize = 20)
         ax.set_ylabel(f'Average Power [dB]', fontsize = 20)
         ax.legend(fontsize=14, frameon=False)
@@ -251,10 +257,15 @@ def waterfalls(dataset = 'ForceTriggers', n_evs = 1000):
         ax.tick_params(axis='both', which='both', labelsize=20)
         ax.set_xlim(0,1.5)
         fig.tight_layout()
-        fig.savefig(f'/scratch/midway3/darcynewmark/satellites/waterfall_oned_{dataset}_{saving_names[p]}.png', dpi=300)
+        fig.savefig(f'/scratch/midway3/darcynewmark/satellites/waterfall_oned_{dataset}_run{run}_{saving_names[p]}.png', dpi=300)
+        ax.set_xlim(0.34,0.4)
+        fig.tight_layout()
+        fig.savefig(f'/scratch/midway3/darcynewmark/satellites/waterfall_zoomedoned_{dataset}_run{run}_{saving_names[p]}.png', dpi=300)
         plt.close(fig)
 
 if __name__ == "__main__":
     #plot_run_ev()
-    waterfalls(n_evs=1000)
+    #waterfalls(run=813, n_evs=1000)
+    #waterfalls(run=1383, n_evs=1000)
+    waterfalls(run=805, dataset='TaylorDome', n_evs=1000)
 

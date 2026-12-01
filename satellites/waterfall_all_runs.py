@@ -26,16 +26,6 @@ import pueoTALON.pueoPythonAnalyzer.geography as geography
 
 ROOT.gSystem.Load("libpueoEvent.so")
 
-def mask_runs_with_no_muos_files(runs):
-    mask = []
-    for r in runs:
-        if r < 1105:
-            mask.append(True)
-        else:
-            mask.append(False)
-    return np.asarray(mask)
-
-
 def reduce_runs(runs, evs, max_evs=2000):
     mask = np.zeros(len(runs), dtype=bool)
     rng = np.random.default_rng(seed=42)
@@ -51,25 +41,27 @@ def reduce_runs(runs, evs, max_evs=2000):
 
     return mask
 
-def save_waterfalls(array, ev_per_array = 5000, ground_cal_name = 'TD'):
-    if ground_cal_name == 'TD':
-        source_loc_name = 'taylor_dome'
-
+def save_waterfalls(array, ev_per_array = 2000,):
     all_runs = []
     all_entries = []
     all_flags = []
     all_groundcal_pol = []
 
     ### also get some ground cal events
-    groundcal_events = np.genfromtxt(os.environ['PUEO_ANALYSIS_TOOLS'] + f'/pueoTALON/lookup/my{ground_cal_name}_list.csv', delimiter=',', names=True, dtype=None)
-    groundcal_runs = np.asarray(groundcal_events['run'])
-    groundcal_evs = np.asarray(groundcal_events['entry_number'])
-    groundcal_pol = np.asarray(groundcal_events['pol'])
-    total_groundcal_events = len(groundcal_runs)
-    [all_runs.append(int(r)) for r in groundcal_runs]
-    [all_entries.append(int(e)) for e in groundcal_evs]
-    [all_flags.append(ground_cal_name) for x in range(len(groundcal_runs))]
-    [all_groundcal_pol.append(p) for p in groundcal_pol]
+    ground_cal_names = ['TD', 'S200']
+    source_loc_names = ['taylor_dome', 'S+200']
+    for g in range(len(ground_cal_names)):
+        ground_cal_name = ground_cal_names[g]
+        source_loc_name = source_loc_names[g]
+        groundcal_events = np.genfromtxt(os.environ['PUEO_ANALYSIS_TOOLS'] + f'/pueoTALON/lookup/my{ground_cal_name}_list.csv', delimiter=',', names=True, dtype=None)
+        groundcal_runs = np.asarray(groundcal_events['run'])
+        groundcal_evs = np.asarray(groundcal_events['entry_number'])
+        groundcal_pol = np.asarray(groundcal_events['pol'])
+        total_groundcal_events = len(groundcal_runs)
+        [all_runs.append(int(r)) for r in groundcal_runs]
+        [all_entries.append(int(e)) for e in groundcal_evs]
+        [all_flags.append(ground_cal_name) for x in range(len(groundcal_runs))]
+        [all_groundcal_pol.append(p) for p in groundcal_pol]
 
     ### use some force triggers from ALL runs!
     path = f'/scratch/midway3/darcynewmark/useful/nonrftriggers_run783_run1402.json'
@@ -89,7 +81,7 @@ def save_waterfalls(array, ev_per_array = 5000, ground_cal_name = 'TD'):
 
     print(f'total of {len(all_runs)} events to process!')
     print(f'total of {total_groundcal_events} ground cal and {total_forcetrigger_events} force triggers events !')
-
+    
     ### let's chunk up run, entry for this array!
     all_runs = np.asarray(all_runs)
     all_entries = np.asarray(all_entries)

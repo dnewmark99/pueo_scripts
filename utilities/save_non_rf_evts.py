@@ -64,6 +64,11 @@ def save_force_triggers(run_start = 783, run_end = 808):
     with open(saving_path, 'w') as f:
         json.dump(data, f, indent=4)
 
+def get_n_events(run=1180):
+    channels = waveform.Channels(run, 0) ### make channels object
+    N_entry = channels.dataset.N() ### get total number of entries per run
+    print(f'for run = {run}, N_entry = {N_entry}')
 
 if __name__ == "__main__":
-    save_force_triggers(run_start = 783, run_end = 1402)
+    get_n_events()
+    #save_force_triggers(run_start = 783, run_end = 1402)
