@@ -67,7 +67,7 @@ def plot_all_antennas(times, all_wfs, channel_names, run, ev, ncols=8, savepath=
         fig.savefig(savepath, dpi=150, bbox_inches='tight')
     return fig
 
-def save_data(array, ev_per_array = 1000, DEBUG_PLOTS = False):
+def save_data(array, ev_per_array = 300, DEBUG_PLOTS = False):
     all_runs = []
     all_entries = []
     all_flags = []
@@ -255,7 +255,7 @@ def save_data(array, ev_per_array = 1000, DEBUG_PLOTS = False):
             true_source_el.append(this_groundcal_el)
 
     ### now save this all to a json!
-    saving_path = f'/scratch/midway3/darcynewmark/satellites/jsons/muospointingreco_{array}.json'
+    saving_path = f'/scratch/midway3/darcynewmark/satellites/jsons/smallerbatchmuospointingreco_{array}.json'
     data = {
             'run' : np.asarray(run).tolist(),
             'entry' : np.asarray(entry).tolist(),
