@@ -7,6 +7,7 @@ import os
 import json
 from tqdm import tqdm
 import time
+import argparse
 
 import pueoTALON.pueoPythonAnalyzer.waveform as waveform
 import pueoTALON.pueoPythonAnalyzer.plotter as pltr
@@ -126,6 +127,35 @@ def waterfalls(run = 813, dataset = 'ForceTriggers', n_evs = 1000):
         total_groundcal_events = len(groundcal_runs)
         [all_runs.append(int(r)) for r in groundcal_runs]
         [all_entries.append(int(e)) for e in groundcal_evs]
+
+    if dataset == 'South+200':
+        ground_cal_name = 'S200'
+        groundcal_events = np.genfromtxt(os.environ['PUEO_ANALYSIS_TOOLS'] + f'/pueoTALON/lookup/my{ground_cal_name}_list.csv', delimiter=',', names=True, dtype=None)
+        groundcal_runs = np.asarray(groundcal_events['run'])
+        groundcal_evs = np.asarray(groundcal_events['entry_number'])
+        groundcal_pol = np.asarray(groundcal_events['pol'])
+        this_run_mask = groundcal_runs == run
+        groundcal_runs = groundcal_runs[this_run_mask]
+        groundcal_evs = groundcal_evs[this_run_mask]
+        groundcal_pol = groundcal_pol[this_run_mask]
+        total_groundcal_events = len(groundcal_runs)
+        [all_runs.append(int(r)) for r in groundcal_runs]
+        [all_entries.append(int(e)) for e in groundcal_evs]
+
+    if dataset == 'LDB':
+        ground_cal_name = 'LDB'
+        groundcal_events = np.genfromtxt(os.environ['PUEO_ANALYSIS_TOOLS'] + f'/pueoTALON/lookup/my{ground_cal_name}_list.csv', delimiter=',', names=True, dtype=None)
+        groundcal_runs = np.asarray(groundcal_events['run'])
+        groundcal_evs = np.asarray(groundcal_events['entry_number'])
+        groundcal_pol = np.asarray(groundcal_events['pol'])
+        this_run_mask = groundcal_runs == run
+        groundcal_runs = groundcal_runs[this_run_mask]
+        groundcal_evs = groundcal_evs[this_run_mask]
+        groundcal_pol = groundcal_pol[this_run_mask]
+        total_groundcal_events = len(groundcal_runs)
+        [all_runs.append(int(r)) for r in groundcal_runs]
+        [all_entries.append(int(e)) for e in groundcal_evs]
+
     print(f'total of {len(all_entries)} events!')
 
     ### now let's go through our runs and make waterfall plot
@@ -192,10 +222,10 @@ def waterfalls(run = 813, dataset = 'ForceTriggers', n_evs = 1000):
 
     pbar.close()
     print(f'average filtering time per event = {np.mean(total_time_per_event)}')
-
+    
     ### now make our 2d waterfall plot!
     all_waterfalls = [power_filtered_vpol, power_unfiltered_vpol, power_filtered_hpol, power_unfiltered_hpol,]
-    all_titles = ['Filtered (V-Pol)', 'Unfiltered (V-Pol)', 'Filtered (H-Pol)', 'Unfiltered (H-Pol)', ]
+    all_titles = ['MUOS Filtered (V-Pol)', 'Unfiltered (V-Pol)', 'MUOS Filtered (H-Pol)', 'Unfiltered (H-Pol)', ]
     all_saving_names = ['filt_vpol', 'unfilt_vpol', 'filt_hpol', 'unfilt_hpol']
 
     ### event bin edges
@@ -247,7 +277,7 @@ def waterfalls(run = 813, dataset = 'ForceTriggers', n_evs = 1000):
         fig, ax = plt.subplots(figsize=(10, 6))
         ax.plot(filt_f[freq_mask], avg_unfilt[freq_mask], color = 'black', label = 'Unfiltered')
         ax.fill_between(filt_f[freq_mask], (avg_unfilt - std_unfilt)[freq_mask], (avg_unfilt + std_unfilt)[freq_mask], color='black', alpha=0.2)
-        ax.plot(filt_f[freq_mask], avg_filt[freq_mask], color = '#d62728', label = 'Filtered')
+        ax.plot(filt_f[freq_mask], avg_filt[freq_mask], color = '#d62728', label = 'MUOS Filtered')
         ax.fill_between(filt_f[freq_mask], (avg_filt - std_filt)[freq_mask], (avg_filt + std_filt)[freq_mask], color='#d62728', alpha=0.2)
         ax.set_title(f'{dataset}, Run{run}, {labels[p]}, {len(one_d_filt[p])} Total Events', fontsize = 20)
         ax.set_xlabel(f'Frequency [GHz]', fontsize = 20)
@@ -265,7 +295,32 @@ def waterfalls(run = 813, dataset = 'ForceTriggers', n_evs = 1000):
 
 if __name__ == "__main__":
     #plot_run_ev()
-    #waterfalls(run=813, n_evs=1000)
-    #waterfalls(run=1383, n_evs=1000)
-    waterfalls(run=805, dataset='TaylorDome', n_evs=1000)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--array", type = int, default = 0)
+    args = parser.parse_args()
 
+    ### make list of runs for force triggers
+    runs = list(range(783, 1403))
+    dataset = ['ForceTriggers' for r in range(len(runs))]
+
+    ### now add some ground cal runs
+    TD_runs = list(range(783, 808))
+    LDB_runs = list(range(783, 804))
+    S200_runs = list(range(1055, 1162))
+
+    [runs.append(t) for t in TD_runs]
+    [dataset.append('TaylorDome') for t in range(len(TD_runs))]
+    [runs.append(t) for t in LDB_runs]
+    [dataset.append('LDB') for t in range(len(LDB_runs))]
+    [runs.append(t) for t in S200_runs]
+    [dataset.append('South+200') for t in range(len(S200_runs))]
+
+    print(f'total of {len(runs)} runs!')
+
+    this_run = runs[args.array]
+    this_dataset = dataset[args.array]
+    this_run = 1000
+    this_dataset = 'ForceTriggers'
+
+    print(f'for array = {args.array}, processing run = {this_run} and dataset = {this_dataset}')
+    waterfalls(run=int(this_run), dataset=this_dataset, n_evs=100)

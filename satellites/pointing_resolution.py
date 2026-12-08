@@ -122,12 +122,6 @@ def save_data(array, ev_per_array = 300, DEBUG_PLOTS = False):
     true_source_el = []
 
     ### pointing things
-    unfilt_reco_az_vpol = []
-    unfilt_reco_el_vpol = []
-    unfilt_reco_az_hpol = []
-    unfilt_reco_el_hpol = []
-    unfilt_csw_snr_vpol = []
-    unfilt_csw_snr_hpol = []
     muosnotch_reco_az_vpol = []
     muosnotch_reco_el_vpol = []
     muosnotch_reco_az_hpol = []
@@ -190,7 +184,6 @@ def save_data(array, ev_per_array = 300, DEBUG_PLOTS = False):
             
             if DEBUG_PLOTS:
                 dt = times[1] - times[0]
-                unfilt_f, unfilt_vf = utils.fourierTransform(times, unfilt_wfs)
                 muosnotch_f, muosnotch_vf = utils.fourierTransform(times, muosnotch_wfs)
                 muostemplateremoval_f, muostemplateremoval_vf = utils.fourierTransform(times, muostemplateremoval_wfs)
                 fig = plot_all_antennas(times, [unfilt_wfs, muosnotch_wfs, muostemplateremoval_wfs], channel_names, this_run, this_ev,
@@ -204,19 +197,14 @@ def save_data(array, ev_per_array = 300, DEBUG_PLOTS = False):
 
             ### now let's get snr and reconstruction direction for h, v pol and all 3 wfs!
             for poli in polarizations:
-                _, _, _, _, _, unfilt_zoomedpeak_zen, unfilt_zoomedpeak_az, _, _, _ = corr.reconstruct(poli, zoom_angle_range=7, N_peaks=1, manualWfms=unfilt_wfs)
                 _, _, _, _, _, muosnotch_zoomedpeak_zen, muosnotch_zoomedpeak_az, _, _, _ = corr.reconstruct(poli, zoom_angle_range=7, N_peaks=1, manualWfms=muosnotch_wfs)
                 _, _, _, _, _, muostemplateremoval_zoomedpeak_zen, muostemplateremoval_zoomedpeak_az, _, _, _ = corr.reconstruct(poli, zoom_angle_range=7, N_peaks=1, manualWfms=muostemplateremoval_wfs)
-                unfilt_el = 90 - unfilt_zoomedpeak_zen[0][0]
-                unfilt_az = unfilt_zoomedpeak_az[0][0]
                 muosnotch_el = 90 - muosnotch_zoomedpeak_zen[0][0]
                 muosnotch_az = muosnotch_zoomedpeak_az[0][0]
                 muostemplateremoval_el = 90 - muostemplateremoval_zoomedpeak_zen[0][0]
                 muostemplateremoval_az = muostemplateremoval_zoomedpeak_az[0][0]
              
                 ### get coherent sum
-                unfilt_cohsum, unfilt_overlap_start, unfilt_overlap_end = corr.coherent_sum(90-unfilt_el, unfilt_az, polarization=poli, return_overlap_boundaries=True, manualWfms=unfilt_wfs)
-                unfilt_cohsum_snr = utils.SNR(unfilt_cohsum, dynamic_rms_window = True, valid_window = (unfilt_overlap_start, unfilt_overlap_end))
                 muosnotch_cohsum, muosnotch_overlap_start, muosnotch_overlap_end = corr.coherent_sum(90-muosnotch_el, muosnotch_az, polarization=poli,
                                                                                                      return_overlap_boundaries=True, manualWfms=muosnotch_wfs)
                 muosnotch_cohsum_snr = utils.SNR(muosnotch_cohsum, dynamic_rms_window = True, valid_window = (muosnotch_overlap_start, muosnotch_overlap_end))
@@ -226,9 +214,6 @@ def save_data(array, ev_per_array = 300, DEBUG_PLOTS = False):
 
                 ### now save everybody!
                 if poli == 'V':
-                    unfilt_reco_az_vpol.append(unfilt_az)
-                    unfilt_reco_el_vpol.append(unfilt_el)
-                    unfilt_csw_snr_vpol.append(unfilt_cohsum_snr)
                     muosnotch_reco_az_vpol.append(muosnotch_az)
                     muosnotch_reco_el_vpol.append(muosnotch_el)
                     muosnotch_csw_snr_vpol.append(muosnotch_cohsum_snr)
@@ -236,9 +221,6 @@ def save_data(array, ev_per_array = 300, DEBUG_PLOTS = False):
                     muostemplateremoval_reco_el_vpol.append(muostemplateremoval_el)
                     muostemplateremoval_csw_snr_vpol.append(muostemplateremoval_cohsum_snr)
                 else: 
-                    unfilt_reco_az_hpol.append(unfilt_az)
-                    unfilt_reco_el_hpol.append(unfilt_el)
-                    unfilt_csw_snr_hpol.append(unfilt_cohsum_snr)
                     muosnotch_reco_az_hpol.append(muosnotch_az)
                     muosnotch_reco_el_hpol.append(muosnotch_el)
                     muosnotch_csw_snr_hpol.append(muosnotch_cohsum_snr)
@@ -263,12 +245,6 @@ def save_data(array, ev_per_array = 300, DEBUG_PLOTS = False):
             'groundcal_pol' : np.asarray(groundcal_pol).tolist(),
             'true_source_az' : np.asarray(true_source_az).tolist(),
             'true_source_el' : np.asarray(true_source_el).tolist(),
-            'unfilt_reco_az_vpol' : np.asarray(unfilt_reco_az_vpol).tolist(),
-            'unfilt_reco_el_vpol' : np.asarray(unfilt_reco_el_vpol).tolist(),
-            'unfilt_reco_az_hpol' : np.asarray(unfilt_reco_az_hpol).tolist(),
-            'unfilt_reco_el_hpol' : np.asarray(unfilt_reco_el_hpol).tolist(),
-            'unfilt_csw_snr_vpol' : np.asarray(unfilt_csw_snr_vpol).tolist(),
-            'unfilt_csw_snr_hpol' : np.asarray(unfilt_csw_snr_hpol).tolist(),
             'muosnotch_reco_az_vpol' : np.asarray(muosnotch_reco_az_vpol).tolist(),
             'muosnotch_reco_el_vpol' : np.asarray(muosnotch_reco_el_vpol).tolist(),
             'muosnotch_reco_az_hpol' : np.asarray(muosnotch_reco_az_hpol).tolist(),

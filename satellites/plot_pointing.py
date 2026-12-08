@@ -12,7 +12,7 @@ import glob
 def grab_data_json(base_path = '/scratch/midway3/darcynewmark/satellites/jsons'):
 
     data = {}
-    path = f'{base_path}/muospointingreco_*.json'
+    path = f'{base_path}/smallerbatchmuospointingreco_*.json'
     fnames = [name for name in glob.glob(path)]
     fnames = sorted(fnames)
 
@@ -184,9 +184,21 @@ def plot_vars():
                          'CSW SNR', 'CSW SNR',
                         ]
 
-    all_masks = [TD_vpol_mask, TD_hpol_mask]
-    all_masks_names = ['TD (Tagged V-Pol)', 'TD (Tagged H-Pol)']
-    all_masks_saving_names = ['TD_tagged_vpol', 'TD_tagged_hpol']
+    all_masks = [
+                 TD_vpol_mask, TD_hpol_mask,
+                 S200_vpol_mask, S200_hpol_mask,
+                 LDB_vpol_mask, LDB_hpol_mask,
+                ]
+    all_masks_names = [
+                       'TD (Tagged V-Pol)', 'TD (Tagged H-Pol)',
+                       'S200 (Tagged V-Pol)', 'S200 (Tagged H-Pol)',
+                       'LDB (Tagged V-Pol)', 'LDB (Tagged H-Pol)',
+                      ]
+    all_masks_saving_names = [
+                              'TD_tagged_vpol', 'TD_tagged_hpol',
+                              'S200_tagged_vpol', 'S200_tagged_hpol',
+                              'LDB_tagged_vpol', 'LDB_tagged_hpol',
+                             ]
 
     for p in range(len(plotting_x_vars)):
         this_x = plotting_x_vars[p]
