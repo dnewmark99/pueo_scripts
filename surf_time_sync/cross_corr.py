@@ -22,12 +22,13 @@ redacted = os.environ["REDACTED"]
 os.environ["PUEO_ROOT_DATA"] = (f"https://pueo:{redacted}@pueo.uchicago.edu/data/pueo/postflight/rootified")
 ROOT.gSystem.Load("libpueoEvent.so")
 
-def process_data(run, orig_dt = 1/3.0, upsample_factor=10):
+def process_data(run, orig_dt = 1/3.0, upsample_factor=30):
     
     channels = waveform.Channels(run, 0) ### make channels object
     N_entry = channels.dataset.N() ### get total number of entries per run
     channel_names = np.asarray(channels.MI_ringphipol) ### get our channel names
-    
+    print(f'for run = {run}, have {N_entry} entries to process!')
+
     ### get our desired channels
     desired_ch = np.asarray(['0109V', '0111V', '0113V', '0115V',
                              '0117V', '0119V', '0121V', '0123V',])
@@ -48,7 +49,6 @@ def process_data(run, orig_dt = 1/3.0, upsample_factor=10):
         ### cross correlate each channel with the reference
         ref_ch_mask = np.isin(channels.MI_ringphipol, np.asarray([ref_ch])) ### mask out our special channel
         ref_ch_wf = upsampled_unfilt_wfs[ref_ch_mask].flatten()
-        normalized_ref_ch_wf = (ref_ch_wf - np.mean(ref_ch_wf)) / np.sqrt(np.sum(np.abs(ref_ch_wf - np.mean(ref_ch_wf))**2))
             
         this_max_lags = []
         this_max_corrs = []
@@ -56,12 +56,12 @@ def process_data(run, orig_dt = 1/3.0, upsample_factor=10):
             this_ch_mask = np.isin(channels.MI_ringphipol, np.asarray([c]))
             this_ch_wf = upsampled_unfilt_wfs[this_ch_mask].flatten()
             
-            normalized_this_ch_wf = (this_ch_wf - np.mean(this_ch_wf)) / np.sqrt(np.sum(np.abs(this_ch_wf - np.mean(this_ch_wf))**2))
-            normalized_correlation = scipy.signal.correlate(normalized_ref_ch_wf, normalized_this_ch_wf, mode='full', method='fft')
-            lags = scipy.signal.correlation_lags(len(normalized_ref_ch_wf), len(normalized_this_ch_wf), mode='full')
-            max_lag = lags[np.argmax(normalized_correlation)]
+            xcorr = scipy.signal.correlate(ref_ch_wf, this_ch_wf, mode='full', method='fft')
+            lags = scipy.signal.correlation_lags(len(ref_ch_wf), len(this_ch_wf), mode='full')
+            max_idx = np.argmax(xcorr)
+            max_lag = lags[max_idx]
             max_lag_ns = max_lag * dt
-            max_corr = np.amax(normalized_correlation)
+            max_corr = xcorr[max_idx]
             
             this_max_lags.append(max_lag_ns)
             this_max_corrs.append(max_corr)
@@ -92,6 +92,6 @@ if __name__ == "__main__":
     runs = list(range(1807, 1827))
     this_run = runs[args.array]
     
-    print(f'total of {len(runs)} runs, for array = {args.array}, processing {this_run}')
+    print(f'total of {len(runs)} runs, for array = {args.array}, processing run = {this_run}')
     process_data(run=int(this_run))
 

@@ -3,7 +3,6 @@
 #SBATCH --mem=10G
 #SBATCH --time=20:00:00          #Max Time Needed (HH:MM:SS)
 #SBATCH --account=pi-avieregg
-#SBATCH -p avieregg
 #SBATCH --output=/scratch/midway3/darcynewmark/slurm_scripts/res_%j.txt
 #SBATCH --array=0-21
 
