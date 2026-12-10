@@ -64,7 +64,7 @@ def remove_muos(array, ev_per_array = 2000,):
         if prev_run == None or prev_run != this_run:
             ### set up correlator + geography helper per run (to allow for handling of sim)
             corr = correlator.Correlator(run = this_run, sim = sim_flag)
-            geography_helper = geography.GeographyHelper(muosRootTree=ROOT.TFile.Open(os.environ['PUEO_ANALYSIS_TOOLS'] + "/pueoTALON/lookup/muos_adjusted.root"))
+            geography_helper = geography.GeographyHelper(muosRootTree=ROOT.TFile.Open(os.environ['PUEO_ROOT_DATA'] + "muos.root"))
             prev_run = this_run
 
         ### load this event

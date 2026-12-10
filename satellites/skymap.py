@@ -37,7 +37,10 @@ def plot_skys(run, max_evs = 10, N_peaks=1):
     [all_runs.append(int(r)) for r in rf_runs]
     [all_entries.append(int(e)) for e in rf_evs]
 
-    ### now let's go through our runs and make skymaps 
+    all_runs = [int(788)]
+    all_entries = [int(944)]
+
+    ### now let's go through our runs and make skymaps
     prev_run = None
     skys_plotted = 0
     polarizations = ['V', 'H']
@@ -52,20 +55,20 @@ def plot_skys(run, max_evs = 10, N_peaks=1):
         if prev_run == None or prev_run != this_run:
             ### set up correlator and our geography helper
             corr = correlator.Correlator(run = this_run)
-            muos_file = ROOT.TFile.Open(os.environ['PUEO_ANALYSIS_TOOLS'] + "/pueoTALON/lookup/muos_adjusted.root")
+            muos_file = ROOT.TFile.Open(os.environ['PUEO_ROOT_DATA'] + "muos.root")
             geography_helper = geography.GeographyHelper(muosRootTree=muos_file)
             prev_run = this_run
 
         ### load this event
         corr.ChannelGeo.load_event(this_ev)
-        
+
         ### update geography helper
         geography_helper.updatePosition(corr.ChannelGeo.dataset.gps())
-        
+
         ### get sun position
         event_time = corr.ChannelGeo.triggerTime()
         expected_sun_el_az = geography_helper.get_sun_position(event_time)
-        
+
         ### get muos locations
         muos_locs = np.asarray(geography_helper.get_expected_MUOS_location(corr.ChannelGeo.dataset.gps(), event_time))
         muos = [(loc[1], loc[0], f'MUOS {i+1}') for i, loc in enumerate(muos_locs)]
@@ -81,14 +84,14 @@ def plot_skys(run, max_evs = 10, N_peaks=1):
         if not any([this_blast_flag, this_sat_flag, this_deadtime_flag, this_low_channel_rms_flag]):
             ### load our wfs
             corr.ChannelGeo.load_waveforms()
-            
-            ### let's also set up csw plot 
+
+            ### let's also set up csw plot
             fig, (ax, ax_freq) = plt.subplots(2, 1, figsize=(10, 12))
             ax.minorticks_on()
             ax_freq.minorticks_on()
             colors = ['#1e90ff', '#d62728']
             plotting_max_gain = 0
-            
+
             ### now let's get csw per polarization!
             for poli_idx, poli in enumerate(polarizations):
                 ### make our skymap!
@@ -107,8 +110,8 @@ def plot_skys(run, max_evs = 10, N_peaks=1):
                 ### get fft
                 dt = times[1] - times[0]
                 f, vf = utils.fourierTransform(times, cohsum)
-                gain = utils.volt_to_dB(np.abs(vf))    
-                
+                gain = utils.volt_to_dB(np.abs(vf))
+
                 ### mask around our main freq bands
                 freq_mask = np.logical_and(f > min_freq, f < max_freq)
                 f = f[freq_mask]
@@ -135,8 +138,8 @@ def plot_skys(run, max_evs = 10, N_peaks=1):
             fig.tight_layout()
             fig.savefig(f'/scratch/midway3/darcynewmark/satellites/debugskys_csw_run{this_run}_ev{this_ev}.png', dpi=100)
             plt.close(fig)
-            
+
             skys_plotted += 1
 
 if __name__ == "__main__":
-    plot_skys(run=1000, max_evs=50)
+    plot_skys(run=788, max_evs=30)

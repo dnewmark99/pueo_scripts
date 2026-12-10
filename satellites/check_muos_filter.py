@@ -222,7 +222,7 @@ def waterfalls(run = 813, dataset = 'ForceTriggers', n_evs = 1000):
 
     pbar.close()
     print(f'average filtering time per event = {np.mean(total_time_per_event)}')
-    
+
     ### now make our 2d waterfall plot!
     all_waterfalls = [power_filtered_vpol, power_unfiltered_vpol, power_filtered_hpol, power_unfiltered_hpol,]
     all_titles = ['MUOS Filtered (V-Pol)', 'Unfiltered (V-Pol)', 'MUOS Filtered (H-Pol)', 'Unfiltered (H-Pol)', ]
@@ -258,7 +258,7 @@ def waterfalls(run = 813, dataset = 'ForceTriggers', n_evs = 1000):
         ax.tick_params(axis='both', which='major', labelsize=14)
         ax.tick_params(axis='both', which='minor', labelsize=14)
         fig.tight_layout()
-        plt.savefig(f'/scratch/midway3/darcynewmark/satellites/waterfall_{dataset}_run{run}_{saving_name}.png', dpi=300)
+        plt.savefig(f'/scratch/midway3/darcynewmark/satellites/waterfall_{dataset}_run{run}_{saving_name}_V2.png', dpi=300)
         plt.close(fig)
 
     ### let's also make some one-d projections (averaging over events)
@@ -287,10 +287,10 @@ def waterfalls(run = 813, dataset = 'ForceTriggers', n_evs = 1000):
         ax.tick_params(axis='both', which='both', labelsize=20)
         ax.set_xlim(0,1.5)
         fig.tight_layout()
-        fig.savefig(f'/scratch/midway3/darcynewmark/satellites/waterfall_oned_{dataset}_run{run}_{saving_names[p]}.png', dpi=300)
+        fig.savefig(f'/scratch/midway3/darcynewmark/satellites/waterfall_oned_{dataset}_run{run}_{saving_names[p]}_V2.png', dpi=300)
         ax.set_xlim(0.34,0.4)
         fig.tight_layout()
-        fig.savefig(f'/scratch/midway3/darcynewmark/satellites/waterfall_zoomedoned_{dataset}_run{run}_{saving_names[p]}.png', dpi=300)
+        fig.savefig(f'/scratch/midway3/darcynewmark/satellites/waterfall_zoomedoned_{dataset}_run{run}_{saving_names[p]}_V2.png', dpi=300)
         plt.close(fig)
 
 if __name__ == "__main__":
@@ -319,8 +319,6 @@ if __name__ == "__main__":
 
     this_run = runs[args.array]
     this_dataset = dataset[args.array]
-    this_run = 1000
-    this_dataset = 'ForceTriggers'
 
     print(f'for array = {args.array}, processing run = {this_run} and dataset = {this_dataset}')
-    waterfalls(run=int(this_run), dataset=this_dataset, n_evs=100)
+    waterfalls(run=int(this_run), dataset=this_dataset, n_evs=1000)
