@@ -20,6 +20,77 @@ import pueoTALON.pueoPythonAnalyzer.plotter as pltr
 
 ROOT.gSystem.Load("libpueoEvent.so")
 
+def plot_all_antennas(times, wfs, channel_names, run, ev,
+                     savepath=None, x_lab='Time [ns]',
+                     y_lab='Voltage [mV]', x_lim=None,
+                     y_lim=None, vlines=None):
+
+    channel_names = list(channel_names)
+
+    ant_names = list(dict.fromkeys(c[:-1] for c in channel_names))
+
+    # Group antennas by phi sector (last two digits)
+    phi_groups = {
+        phi: [ant for ant in ant_names if int(ant[-2:]) == phi]
+        for phi in range(1, 25)
+    }
+
+    nrows = max(len(ants) for ants in phi_groups.values())
+    ncols = 24
+
+    fig, axes = plt.subplots(
+        nrows, ncols,
+        figsize=(3 * ncols, 2 * nrows),
+        sharex=True, sharey=True,
+        squeeze=False
+    )
+
+    for col, (phi, ants) in enumerate(phi_groups.items()):
+
+        for row, ant in enumerate(ants):
+
+            ax = axes[row, col]
+
+            for pol, color in [('H', 'tab:red'), ('V', 'tab:blue')]:
+                name = ant + pol
+
+                if name in channel_names:
+                    idx = channel_names.index(name)
+                    ax.plot(times, wfs[idx], color=color,
+                            lw=0.6, label=pol)
+
+            if vlines is not None:
+                for x in np.atleast_1d(vlines):
+                    ax.axvline(x, color='k', ls='--',
+                               lw=0.8, alpha=0.7)
+
+            ax.set_title(ant, fontsize=7, pad=2)
+            ax.tick_params(labelsize=6)
+
+    # Hide unused subplots
+    for ax in axes.flat:
+        if not ax.has_data():
+            ax.axis('off')
+
+    axes[0, 0].legend(fontsize=6, loc='upper right')
+
+    fig.supxlabel(x_lab, y=0.02)
+    fig.supylabel(y_lab, x=0.005)
+
+    if x_lim is not None:
+        axes[0, 0].set_xlim(x_lim)
+
+    if y_lim is not None:
+        axes[0, 0].set_ylim(y_lim)
+
+    fig.suptitle(f'Run {run}, Entry {ev} Raw Wfs', y=0.995)
+    fig.tight_layout(rect=[0.02, 0.04, 1, 0.97])
+
+    if savepath:
+        fig.savefig(savepath, dpi=150, bbox_inches='tight')
+
+    return fig
+
 def plot_skys(run, max_evs = 10, N_peaks=1):
     ### get runs, entries for force triggers in this desired run
     all_runs = []
@@ -37,9 +108,6 @@ def plot_skys(run, max_evs = 10, N_peaks=1):
     [all_runs.append(int(r)) for r in rf_runs]
     [all_entries.append(int(e)) for e in rf_evs]
 
-    all_runs = [int(788)]
-    all_entries = [int(944)]
-
     ### now let's go through our runs and make skymaps
     prev_run = None
     skys_plotted = 0
@@ -54,10 +122,11 @@ def plot_skys(run, max_evs = 10, N_peaks=1):
         ### check if we have a correlator object for this run
         if prev_run == None or prev_run != this_run:
             ### set up correlator and our geography helper
-            corr = correlator.Correlator(run = this_run)
+            corr = correlator.Correlator(run = this_run, entry = this_ev)
             muos_file = ROOT.TFile.Open(os.environ['PUEO_ROOT_DATA'] + "muos.root")
             geography_helper = geography.GeographyHelper(muosRootTree=muos_file)
             prev_run = this_run
+            channel_names = np.asarray(corr.ChannelGeo.MI_ringphipol) ### get our channel names
 
         ### load this event
         corr.ChannelGeo.load_event(this_ev)
@@ -84,6 +153,8 @@ def plot_skys(run, max_evs = 10, N_peaks=1):
         if not any([this_blast_flag, this_sat_flag, this_deadtime_flag, this_low_channel_rms_flag]):
             ### load our wfs
             corr.ChannelGeo.load_waveforms()
+            unfilt_wfs = corr.ChannelGeo.waveforms_unfilt
+            unfilt_times = np.arange(unfilt_wfs.shape[-1]) * (1/3)
 
             ### let's also set up csw plot
             fig, (ax, ax_freq) = plt.subplots(2, 1, figsize=(10, 12))
@@ -139,7 +210,15 @@ def plot_skys(run, max_evs = 10, N_peaks=1):
             fig.savefig(f'/scratch/midway3/darcynewmark/satellites/debugskys_csw_run{this_run}_ev{this_ev}.png', dpi=100)
             plt.close(fig)
 
+            #### now let's plot raw wfs as well!!!
+            #dt = unfilt_times[1] - unfilt_times[0]
+            #unfilt_f, unfilt_vf = utils.fourierTransform(unfilt_times, unfilt_wfs)
+            #fig = plot_all_antennas(unfilt_f, utils.volt_to_dB(np.abs(unfilt_vf)), channel_names, this_run, this_ev,
+            #                        savepath=f'/scratch/midway3/darcynewmark/satellites/debugskys_rawwfs_run{this_run}_ev{this_ev}.png', x_lab = 'Frequency [GHz]', y_lab = 'Gain [dB]',
+            #                        x_lim = (0.3, 0.42), y_lim = (10, 80), vlines=[0.36,0.38])
+            #plt.close(fig)
+
             skys_plotted += 1
 
 if __name__ == "__main__":
-    plot_skys(run=788, max_evs=30)
+    plot_skys(run=832, max_evs=50)

@@ -119,7 +119,7 @@ def process_data(run, n_evs = 1000):
             plt.close(fig)
             fig = plot_all_antennas(unfilt_f, utils.volt_to_dB(np.abs(unfilt_vf)), channel_names, this_run, this_ev,
                                     savepath=f'/scratch/midway3/darcynewmark/satellites/spikey_check_freq_run{this_run}_ev{this_ev}.png', x_lab = 'Frequency [GHz]', y_lab = 'Gain [dB]',
-                                    x_lim = (0, 1.5), y_lim = (10, 80), vlines=0.375)
+                                    x_lim = (0, 1.5), y_lim = (10, 80),)
             plt.close(fig)
             plotted_events += 1
 

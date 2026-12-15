@@ -95,10 +95,11 @@ def plot_muos_loc_per_run(runs, muos_locs_per_run):
         fig.savefig(f'/scratch/midway3/darcynewmark/satellites/muoselevations_run{run}.png', dpi=300)
         plt.close(fig)
 
+def plot_all_muos_locs():
+
 if __name__ == "__main__":
     runs = [813, 1000]
     #muos_locs_per_run = get_muos_locs_per_run(runs)
     #plot_muos_loc_per_run(runs, muos_locs_per_run)
-
-    get_adjusted_muos_locs(runs)
+    plot_all_muos_locs()
 
