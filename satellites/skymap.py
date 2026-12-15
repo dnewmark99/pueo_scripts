@@ -108,6 +108,11 @@ def plot_skys(run, max_evs = 10, N_peaks=1):
     [all_runs.append(int(r)) for r in rf_runs]
     [all_entries.append(int(e)) for e in rf_evs]
 
+    #all_runs = [int(902), int(902), int(902)]
+    #all_entries = [int(3373), int(3441), int(3513)]
+    all_runs = [int(902), ]
+    all_entries = [int(3441),]
+
     ### now let's go through our runs and make skymaps
     prev_run = None
     skys_plotted = 0
@@ -152,7 +157,6 @@ def plot_skys(run, max_evs = 10, N_peaks=1):
 
         if not any([this_blast_flag, this_sat_flag, this_deadtime_flag, this_low_channel_rms_flag]):
             ### load our wfs
-            corr.ChannelGeo.load_waveforms()
             unfilt_wfs = corr.ChannelGeo.waveforms_unfilt
             unfilt_times = np.arange(unfilt_wfs.shape[-1]) * (1/3)
 
@@ -168,7 +172,7 @@ def plot_skys(run, max_evs = 10, N_peaks=1):
                 ### make our skymap!
                 skymap, peak_el, peak_az, _, zskymap, peak_zel, peak_zaz, _, all_zel, all_zaz  = corr.reconstruct(poli, zoom_angle_range=7, N_peaks=N_peaks)
                 pltr.plot_skymap(skymap, [peak_el, peak_az], corr.az, corr.el, title=f'Skymap, Run = {this_run}, Ev = {this_ev} ({poli}-Pol)',
-                        filename=f'/scratch/midway3/darcynewmark/satellites/debugskys_run{this_run}_ev{this_ev}_{poli}', locations=[(expected_sun_el_az[1], expected_sun_el_az[0], 'Sun')], muos=muos)
+                        filename=f'/scratch/midway3/darcynewmark/satellites/debugskysFILT_run{this_run}_ev{this_ev}_{poli}', locations=[(expected_sun_el_az[1], expected_sun_el_az[0], 'Sun')], muos=muos)
                 el = 90 - peak_zel[0][0]
                 az = peak_zaz[0][0]
 
@@ -207,7 +211,7 @@ def plot_skys(run, max_evs = 10, N_peaks=1):
             ax_freq.set_ylim(0,plotting_max_gain*1.1)
             ax_freq.set_xlim(min_freq, max_freq)
             fig.tight_layout()
-            fig.savefig(f'/scratch/midway3/darcynewmark/satellites/debugskys_csw_run{this_run}_ev{this_ev}.png', dpi=100)
+            fig.savefig(f'/scratch/midway3/darcynewmark/satellites/debugskysFILT_csw_run{this_run}_ev{this_ev}.png', dpi=100)
             plt.close(fig)
 
             #### now let's plot raw wfs as well!!!
@@ -221,4 +225,4 @@ def plot_skys(run, max_evs = 10, N_peaks=1):
             skys_plotted += 1
 
 if __name__ == "__main__":
-    plot_skys(run=832, max_evs=50)
+    plot_skys(run=902, max_evs=20)

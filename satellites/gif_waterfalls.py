@@ -19,8 +19,8 @@ def make_gif(fig_name, saving_name, base_path = '/scratch/midway3/darcynewmark/s
 
 if __name__ == "__main__":
     ### we've already saved a bunch of waterfalls and spectorgram plots -- let's combine into gif!
-    fig_names = ['waterfall_oned_ForceTriggers_run*_vpol.png' , 'waterfall_oned_ForceTriggers_run*_hpol.png',]
-    saving_names = ['waterfall_oned_ForceTriggers_vpol','waterfall_oned_ForceTriggers_hpol', ]
+    fig_names = ['waterfall_oned_ForceTriggers_run*_vpol_V2.png' , 'waterfall_oned_ForceTriggers_run*_hpol_V2.png',]
+    saving_names = ['waterfall_oned_ForceTriggers_vpol_V2','waterfall_oned_ForceTriggers_hpol_V2', ]
 
     for f in range(len(fig_names)):
         make_gif(fig_names[f], saving_names[f])

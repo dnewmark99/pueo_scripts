@@ -198,7 +198,6 @@ def waterfalls(run = 813, dataset = 'ForceTriggers', n_evs = 1000):
         if not any([this_blast_flag, this_sat_flag, this_deadtime_flag, this_low_channel_rms_flag]):
             ### get our filtered and un-filtered wfs
             start = time.perf_counter()
-            corr.ChannelGeo.load_waveforms()
             unfilt_wfs = np.asarray(corr.ChannelGeo.waveforms_unfilt)
             filt_wfs = np.asarray(corr.ChannelGeo.waveforms)
             times = np.arange(unfilt_wfs.shape[-1]) * (1/3)
@@ -258,7 +257,7 @@ def waterfalls(run = 813, dataset = 'ForceTriggers', n_evs = 1000):
         ax.tick_params(axis='both', which='major', labelsize=14)
         ax.tick_params(axis='both', which='minor', labelsize=14)
         fig.tight_layout()
-        plt.savefig(f'/scratch/midway3/darcynewmark/satellites/waterfall_{dataset}_run{run}_{saving_name}_V2.png', dpi=300)
+        plt.savefig(f'/scratch/midway3/darcynewmark/satellites/waterfall_{dataset}_run{run}_{saving_name}_V4.png', dpi=300)
         plt.close(fig)
 
     ### let's also make some one-d projections (averaging over events)
@@ -287,10 +286,10 @@ def waterfalls(run = 813, dataset = 'ForceTriggers', n_evs = 1000):
         ax.tick_params(axis='both', which='both', labelsize=20)
         ax.set_xlim(0,1.5)
         fig.tight_layout()
-        fig.savefig(f'/scratch/midway3/darcynewmark/satellites/waterfall_oned_{dataset}_run{run}_{saving_names[p]}_V2.png', dpi=300)
+        fig.savefig(f'/scratch/midway3/darcynewmark/satellites/waterfall_oned_{dataset}_run{run}_{saving_names[p]}_V4.png', dpi=300)
         ax.set_xlim(0.34,0.4)
         fig.tight_layout()
-        fig.savefig(f'/scratch/midway3/darcynewmark/satellites/waterfall_zoomedoned_{dataset}_run{run}_{saving_names[p]}_V2.png', dpi=300)
+        fig.savefig(f'/scratch/midway3/darcynewmark/satellites/waterfall_zoomedoned_{dataset}_run{run}_{saving_names[p]}_V4.png', dpi=300)
         plt.close(fig)
 
 if __name__ == "__main__":
@@ -315,8 +314,8 @@ if __name__ == "__main__":
     [runs.append(t) for t in S200_runs]
     [dataset.append('South+200') for t in range(len(S200_runs))]
 
-    #runs = [int(793), int(813), int(832), int(1000), int(1381)]
-    #dataset = ['ForceTriggers' for r in range(len(runs))]
+    runs = [int(793), int(813), int(832), int(900), int(902), int(1000), int(1381)]
+    dataset = ['ForceTriggers' for r in range(len(runs))]
     print(f'total of {len(runs)} runs!')
 
     this_run = runs[args.array]
