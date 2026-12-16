@@ -70,5 +70,7 @@ def get_n_events(run=1180):
     print(f'for run = {run}, N_entry = {N_entry}')
 
 if __name__ == "__main__":
-    get_n_events()
+    runs = list(range(783, 1403))
+    for r in runs:
+        get_n_events(r)
     #save_force_triggers(run_start = 783, run_end = 1402)

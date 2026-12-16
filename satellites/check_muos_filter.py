@@ -314,8 +314,8 @@ if __name__ == "__main__":
     [runs.append(t) for t in S200_runs]
     [dataset.append('South+200') for t in range(len(S200_runs))]
 
-    runs = [int(793), int(813), int(832), int(900), int(902), int(1000), int(1381)]
-    dataset = ['ForceTriggers' for r in range(len(runs))]
+    #runs = [int(793), int(813), int(832), int(900), int(902), int(1000), int(1381)]
+    #dataset = ['ForceTriggers' for r in range(len(runs))]
     print(f'total of {len(runs)} runs!')
 
     this_run = runs[args.array]
